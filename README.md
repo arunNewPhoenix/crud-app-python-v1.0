@@ -110,6 +110,6 @@ Branch protection, required reviews, repository secret scanning and Dependabot s
 - [ ] Secret and dependency scanning are enabled and verified.
 - [ ] No credentials are present in Git history.
 
-## License
+## License ##
 
 MIT. See [LICENSE](LICENSE).
