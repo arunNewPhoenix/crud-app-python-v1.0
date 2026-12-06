@@ -1,9 +1,11 @@
 import logging
 import time
-from fastapi import Depends, FastAPI, HTTPException, Request, status
+
+import redis
+from fastapi import Depends, FastAPI, Request, status
 from sqlalchemy import text
 from sqlalchemy.orm import Session
-import redis
+
 from app.cache import cache_orders, get_cached_orders, get_redis, invalidate_orders
 from app.config import settings
 from app.database import Base, engine, get_db
