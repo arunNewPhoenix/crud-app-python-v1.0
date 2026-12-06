@@ -15,7 +15,11 @@ from app.schemas import OrderCreate, OrderRead
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 logger = logging.getLogger("orders-api")
-app = FastAPI(title=settings.app_name, version="1.0.0", description="Production-oriented learning API for DevOps Project 01")
+app = FastAPI(
+    title=settings.app_name,
+    version="1.0.0",
+    description="Production-oriented learning API for DevOps Project 01",
+)
 
 
 @app.on_event("startup")
@@ -31,7 +35,13 @@ async def observe_requests(request: Request, call_next):
     elapsed = time.perf_counter() - started
     REQUEST_COUNT.labels(request.method, request.url.path, str(response.status_code)).inc()
     REQUEST_LATENCY.labels(request.method, request.url.path).observe(elapsed)
-    logger.info("request method=%s path=%s status=%s duration_ms=%.2f", request.method, request.url.path, response.status_code, elapsed * 1000)
+    logger.info(
+        "request method=%s path=%s status=%s duration_ms=%.2f",
+        request.method,
+        request.url.path,
+        response.status_code,
+        elapsed * 1000,
+    )
     return response
 
 
@@ -75,7 +85,9 @@ def list_orders(db: Session = Depends(get_db), cache: redis.Redis = Depends(get_
 
 
 @app.post("/orders", response_model=OrderRead, status_code=status.HTTP_201_CREATED, tags=["orders"])
-def create_order(payload: OrderCreate, db: Session = Depends(get_db), cache: redis.Redis = Depends(get_redis)):
+def create_order(
+    payload: OrderCreate, db: Session = Depends(get_db), cache: redis.Redis = Depends(get_redis)
+):
     order = Order(**payload.model_dump())
     db.add(order)
     db.commit()
