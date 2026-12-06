@@ -1,19 +1,24 @@
 import os
+
 import fakeredis
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
+
 from app.cache import get_redis
 from app.database import Base, get_db
 from app.main import app
 
 os.environ["DATABASE_URL"] = "sqlite:///./test.db"
 
+
 @pytest.fixture()
 def client():
-    test_engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+    test_engine = create_engine(
+        "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
+    )
     TestingSessionLocal = sessionmaker(bind=test_engine, autoflush=False, autocommit=False)
     Base.metadata.create_all(bind=test_engine)
     fake_cache = fakeredis.FakeRedis(decode_responses=True)
