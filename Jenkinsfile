@@ -2,6 +2,10 @@
 pipeline {
     agent any
 
+    environment {
+        IMAGE_NAME = 'orders-api'
+    }
+
     options {
         timestamps()
         disableConcurrentBuilds()
@@ -15,10 +19,17 @@ pipeline {
             steps {
                 checkout scm
 
-                sh '''
-                    echo "Repository checked out successfully"
-                    git log -1 --oneline
-                '''
+                script {
+                    env.GIT_COMMIT_SHORT = sh(
+                        script: 'git rev-parse --short=7 HEAD',
+                        returnStdout: true
+                    ).trim()
+
+                    env.IMAGE_TAG =
+                        "${env.BUILD_NUMBER}-${env.GIT_COMMIT_SHORT}"
+                }
+
+                sh 'git log -1 --oneline'
             }
         }
 
@@ -47,19 +58,33 @@ pipeline {
 
         stage('Code Quality - Ruff') {
             steps {
-                sh '''
-                    .venv/bin/python -m ruff check .
-                '''
+                sh '.venv/bin/python -m ruff check .'
             }
         }
 
-       stage('Unit Tests - Pytest') {
-    steps {
-        sh '''
-            DATABASE_URL=sqlite:///./test.db .venv/bin/python -m pytest -v --junitxml=test-results.xml
-        '''
-    }
-}
+        stage('Unit Tests - Pytest') {
+            steps {
+                sh '.venv/bin/python -m pytest -v --junitxml=test-results.xml'
+            }
+        }
+
+        stage('Build Docker Image') {
+            steps {
+                sh '''
+                    set -e
+
+                    echo "Building Docker image..."
+
+                    docker build \
+                        --pull \
+                        -t ${IMAGE_NAME}:${IMAGE_TAG} .
+
+                    echo "Docker image built successfully."
+
+                    docker image inspect ${IMAGE_NAME}:${IMAGE_TAG}
+                '''
+            }
+        }
     }
 
     post {
@@ -69,15 +94,16 @@ pipeline {
         }
 
         success {
-            echo 'CI pipeline completed successfully.'
+            echo "CI pipeline completed successfully."
+            echo "Docker image: ${IMAGE_NAME}:${IMAGE_TAG}"
         }
 
         failure {
-            echo 'CI pipeline failed. Check the stage logs.'
+            echo 'Pipeline failed. Check the stage logs.'
         }
 
         cleanup {
-            echo 'CI pipeline execution finished.'
+            echo 'Pipeline execution finished.'
         }
     }
 }
