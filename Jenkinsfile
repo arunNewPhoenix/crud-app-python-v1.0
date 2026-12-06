@@ -58,7 +58,11 @@ pipeline {
 
         stage('Code Quality - Ruff') {
             steps {
-                sh '.venv/bin/python -m ruff check .'
+                sh '''
+                    set -e
+                    .venv/bin/python -m ruff check .
+                    .venv/bin/python -m ruff format --check .
+                '''
             }
         }
 
