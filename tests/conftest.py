@@ -1,5 +1,5 @@
-import fakeredis
 import os
+import fakeredis
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
