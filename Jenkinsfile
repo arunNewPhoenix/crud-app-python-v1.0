@@ -1,4 +1,3 @@
-
 pipeline {
     agent any
 
@@ -91,51 +90,51 @@ pipeline {
             }
         }
 
+        stage('Push to Docker Hub') {
+            when {
+                buildingTag()
+            }
 
-stage('Push to Docker Hub') {
-    when {
-        expression {
-            env.BRANCH_NAME == 'master' ||
-            env.GIT_BRANCH == 'origin/master' ||
-            env.GIT_BRANCH == 'master'
+            steps {
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'dockerhub-creds',
+                        usernameVariable: 'DOCKERHUB_USERNAME',
+                        passwordVariable: 'DOCKERHUB_TOKEN'
+                    )
+                ]) {
+                    sh '''
+                        set -e
+
+                        echo "Preparing Docker Hub image..."
+
+                        docker tag \
+                            ${IMAGE_NAME}:${IMAGE_TAG} \
+                            ${DOCKERHUB_REPO}:${TAG_NAME}
+
+                        docker tag \
+                            ${IMAGE_NAME}:${IMAGE_TAG} \
+                            ${DOCKERHUB_REPO}:latest
+
+                        echo "Authenticating with Docker Hub..."
+
+                        printf '%s' "$DOCKERHUB_TOKEN" | \
+                            docker login \
+                            --username "$DOCKERHUB_USERNAME" \
+                            --password-stdin
+
+                        echo "Pushing image..."
+
+                        docker push ${DOCKERHUB_REPO}:${TAG_NAME}
+                        docker push ${DOCKERHUB_REPO}:latest
+
+                        docker logout
+
+                        echo "Image published successfully."
+                    '''
+                }
+            }
         }
-    }
-
-    steps {
-        withCredentials([
-            usernamePassword(
-                credentialsId: 'dockerhub-creds',
-                usernameVariable: 'DOCKERHUB_USERNAME',
-                passwordVariable: 'DOCKERHUB_TOKEN'
-            )
-        ]) {
-            sh '''
-                set -e
-
-                echo "Preparing Docker Hub image..."
-
-                docker tag \
-                    ${IMAGE_NAME}:${IMAGE_TAG} \
-                    ${DOCKERHUB_REPO}:${IMAGE_TAG}
-
-                echo "Authenticating with Docker Hub..."
-
-                printf '%s' "$DOCKERHUB_TOKEN" | \
-                    docker login \
-                    --username "$DOCKERHUB_USERNAME" \
-                    --password-stdin
-
-                echo "Pushing image..."
-
-                docker push ${DOCKERHUB_REPO}:${IMAGE_TAG}
-
-                docker logout
-
-                echo "Image published successfully."
-            '''
-        }
-    }
-}
 
     }
 
