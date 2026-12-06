@@ -1,17 +1,15 @@
 import fakeredis
-
-os.environ["DATABASE_URL"] = "sqlite:///./test.db"
-
+import os
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
-
 from app.cache import get_redis
 from app.database import Base, get_db
 from app.main import app
 
+os.environ["DATABASE_URL"] = "sqlite:///./test.db"
 
 @pytest.fixture()
 def client():
