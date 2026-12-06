@@ -62,6 +62,12 @@ Use short-lived branches and pull requests. Suggested branch names:
 - `docs/improve-setup-guide`
 - `test/add-order-validation`
 
+
+`before push to any repo/branch`
+`python -m ruff check .`
+`python -m ruff format --check .`
+`python -m pytest -v`
+
 Commit format (Conventional Commits):
 
 ```text
