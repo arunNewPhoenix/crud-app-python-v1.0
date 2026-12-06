@@ -5,7 +5,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
-import app.main
+import app.main as main_module
 from app.cache import get_redis
 from app.database import Base, get_db
 from app.main import app
@@ -27,15 +27,15 @@ def client():
         finally:
             db.close()
 
-    original_engine = app.main.engine
-    app.main.engine = test_engine
+    original_engine = main_module.engine
+    main_module.engine = test_engine
     app.dependency_overrides[get_db] = override_db
     app.dependency_overrides[get_redis] = lambda: fake_cache
     try:
         with TestClient(app) as test_client:
             yield test_client
     finally:
-        app.main.engine = original_engine
+        main_module.engine = original_engine
         app.dependency_overrides.clear()
         Base.metadata.drop_all(bind=test_engine)
         test_engine.dispose()
