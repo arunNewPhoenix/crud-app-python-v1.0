@@ -53,13 +53,13 @@ pipeline {
             }
         }
 
-        stage('Unit Tests - Pytest') {
-            steps {
-                sh '''
-                    .venv/bin/python -m pytest -v --junitxml=test-results.xml
-                '''
-            }
-        }
+       stage('Unit Tests - Pytest') {
+    steps {
+        sh '''
+            DATABASE_URL=sqlite:///./test.db .venv/bin/python -m pytest -v --junitxml=test-results.xml
+        '''
+    }
+}
     }
 
     post {
