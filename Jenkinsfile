@@ -90,6 +90,7 @@ pipeline {
             }
         }
 
+
 stage('Security Scan - Trivy') {
     steps {
         sh '''
@@ -108,6 +109,7 @@ stage('Security Scan - Trivy') {
         '''
     }
 }
+
 
 
         stage('Push to Docker Hub') {
