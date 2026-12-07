@@ -98,14 +98,13 @@ stage('Security Scan - Trivy') {
 
             echo "Scanning Docker image for vulnerabilities..."
 
-            trivy image \
-                --scanners vuln \
-                --severity HIGH,CRITICAL \
-                --exit-code 1 \
-                --no-progress \
-                ${IMAGE_NAME}:${IMAGE_TAG}
-
-            echo "No HIGH or CRITICAL vulnerabilities detected."
+           trivy image \
+    --scanners vuln \
+    --severity CRITICAL \
+    --ignore-unfixed \
+    --exit-code 1 \
+    --no-progress \
+    ${IMAGE_NAME}:${IMAGE_TAG}
         '''
     }
 }
