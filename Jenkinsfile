@@ -90,6 +90,28 @@ pipeline {
             }
         }
 
+
+stage('Security Scan - Trivy') {
+    steps {
+        sh '''
+            set -e
+
+            echo "Scanning Docker image for vulnerabilities..."
+
+            trivy image \
+                --scanners vuln \
+                --severity HIGH,CRITICAL \
+                --exit-code 1 \
+                --no-progress \
+                ${IMAGE_NAME}:${IMAGE_TAG}
+
+            echo "No HIGH or CRITICAL vulnerabilities detected."
+        '''
+    }
+}
+
+
+
         stage('Push to Docker Hub') {
             when {
                 buildingTag()
