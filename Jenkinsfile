@@ -95,16 +95,27 @@ stage('Security Scan - Trivy') {
     steps {
         sh '''
             set -e
-            echo "Scanning Docker image for vulnerabilities..."
-            # Report HIGH and CRITICAL (non-blocking)
-            trivy image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --no-progress orders-api:${BUILD_NUMBER}-${GIT_SHORT_COMMIT}
-            # Block build only on fixable CRITICAL vulnerabilities
-            trivy image --scanners vuln --severity CRITICAL --ignore-unfixed --exit-code 1 --no-progress orders-api:${BUILD_NUMBER}-${GIT_SHORT_COMMIT}
+            echo "=== Scanning orders-api:${IMAGE_TAG} (Report HIGH & CRITICAL) ==="
+            trivy image \
+              --cache-dir "${WORKSPACE}/.trivy-cache" \
+              --scanners vuln \
+              --severity HIGH,CRITICAL \
+              --ignore-unfixed \
+              --no-progress \
+              orders-api:${IMAGE_TAG}
+
+            echo "=== Enforcing Gate: Fail on Fixable CRITICAL Vulnerabilities ==="
+            trivy image \
+              --cache-dir "${WORKSPACE}/.trivy-cache" \
+              --scanners vuln \
+              --severity CRITICAL \
+              --ignore-unfixed \
+              --exit-code 1 \
+              --no-progress \
+              orders-api:${IMAGE_TAG}
         '''
     }
 }
-
-
 
         stage('Push to Docker Hub') {
             when {
