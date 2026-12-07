@@ -95,16 +95,11 @@ stage('Security Scan - Trivy') {
     steps {
         sh '''
             set -e
-
             echo "Scanning Docker image for vulnerabilities..."
-
-           trivy image \
-    --scanners vuln \
-    --severity CRITICAL \
-    --ignore-unfixed \
-    --exit-code 1 \
-    --no-progress \
-    ${IMAGE_NAME}:${IMAGE_TAG}
+            # Report HIGH and CRITICAL (non-blocking)
+            trivy image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --no-progress orders-api:${BUILD_NUMBER}-${GIT_SHORT_COMMIT}
+            # Block build only on fixable CRITICAL vulnerabilities
+            trivy image --scanners vuln --severity CRITICAL --ignore-unfixed --exit-code 1 --no-progress orders-api:${BUILD_NUMBER}-${GIT_SHORT_COMMIT}
         '''
     }
 }
