@@ -117,7 +117,7 @@ stage('Security Scan - Trivy') {
     }
 }
 
-stage('Push Release Image to Docker Hub') {
+stage('Push Release Image to Docker Hubb') {
     when {
         buildingTag()
     }
