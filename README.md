@@ -68,6 +68,18 @@ Use short-lived branches and pull requests. Suggested branch names:
 `python -m ruff format --check .`
 `python -m pytest -v`
 
+```
+# 1. Remove the accidental 'master' tag locally and on GitHub
+git tag -d master
+git push origin :refs/tags/master
+
+# 2. Pull the latest master commit and move v1.0.0 to it
+git checkout master
+git pull origin master
+git tag -f v1.0.0
+git push -f origin refs/tags/v1.0.0
+```
+
 Commit format (Conventional Commits):
 
 ```text
