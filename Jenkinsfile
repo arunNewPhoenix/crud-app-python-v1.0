@@ -117,51 +117,33 @@ stage('Security Scan - Trivy') {
     }
 }
 
-        stage('Push to Docker Hub') {
-            when {
-                branch 'master'
-            }
+stage('Push Release Image to Docker Hub') {
+    when {
+        buildingTag()
+    }
+    steps {
+        withCredentials([
+            usernamePassword(
+                credentialsId: 'dockerhub-creds',
+                usernameVariable: 'DOCKERHUB_USERNAME',
+                passwordVariable: 'DOCKERHUB_TOKEN'
+            )
+        ]) {
+            sh '''
+                set -e
+                RELEASE_TAG="${TAG_NAME}"
 
-            steps {
-                withCredentials([
-                    usernamePassword(
-                        credentialsId: 'dockerhub-creds',
-                        usernameVariable: 'DOCKERHUB_USERNAME',
-                        passwordVariable: 'DOCKERHUB_TOKEN'
-                    )
-                ]) {
-                    sh '''
-                        set -e
+                docker tag "${IMAGE_NAME}:${IMAGE_TAG}" "${DOCKERHUB_REPO}:${RELEASE_TAG}"
+                docker tag "${IMAGE_NAME}:${IMAGE_TAG}" "${DOCKERHUB_REPO}:latest"
 
-                        echo "Preparing Docker Hub image..."
-
-                        docker tag \
-                            ${IMAGE_NAME}:${IMAGE_TAG} \
-                            ${DOCKERHUB_REPO}:${TAG_NAME}
-
-                        docker tag \
-                            ${IMAGE_NAME}:${IMAGE_TAG} \
-                            ${DOCKERHUB_REPO}:latest
-
-                        echo "Authenticating with Docker Hub..."
-
-                        printf '%s' "$DOCKERHUB_TOKEN" | \
-                            docker login \
-                            --username "$DOCKERHUB_USERNAME" \
-                            --password-stdin
-
-                        echo "Pushing image..."
-
-                        docker push ${DOCKERHUB_REPO}:${TAG_NAME}
-                        docker push ${DOCKERHUB_REPO}:latest
-
-                        docker logout
-
-                        echo "Image published successfully."
-                    '''
-                }
-            }
+                printf '%s' "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
+                docker push "${DOCKERHUB_REPO}:${RELEASE_TAG}"
+                docker push "${DOCKERHUB_REPO}:latest"
+                docker logout
+            '''
         }
+    }
+}
 
     }
 
