@@ -119,7 +119,7 @@ stage('Security Scan - Trivy') {
 
         stage('Push to Docker Hub') {
             when {
-                buildingTag()
+                branch 'master'
             }
 
             steps {
