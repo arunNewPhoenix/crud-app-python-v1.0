@@ -88,6 +88,7 @@ Commit format (Conventional Commits):
 feat(orders): add order creation endpoint
 fix(cache): invalidate order list after creation
 test(api): cover invalid order quantity
+a test change 
 ```
 
 Allowed types: `feat`, `fix`, `docs`, `test`, `refactor`, `perf`, `build`, `ci`, `chore`, `revert`.
