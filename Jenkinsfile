@@ -7,6 +7,10 @@ pipeline {
     }
 
     options {
+        buildDiscarder(logRotator(
+            numToKeepStr: '10',
+            artifactNumToKeepStr: '5'
+        ))
         timestamps()
         disableConcurrentBuilds()
         timeout(time: 20, unit: 'MINUTES')
@@ -152,13 +156,20 @@ stage('Push Release Image to Docker Hub') {
                   testResults: 'test-results.xml'
         }
 
+        archiveArtifacts(
+            artifacts: 'test-results.xml',
+            allowEmptyArchive: true
+        )
+
         success {
             echo "CI pipeline completed successfully."
             echo "Docker image: ${IMAGE_NAME}:${IMAGE_TAG}"
+            echo "Pipeline completed successfully."
         }
 
         failure {
             echo 'Pipeline failed. Check the stage logs.'
+            echo 'Pipeline failed. Review the console output and test reports.'
         }
 
         cleanup {
