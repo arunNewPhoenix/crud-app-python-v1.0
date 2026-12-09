@@ -119,7 +119,7 @@ stage('Security Scan - Trivy') {
 
 stage('Push Release Image to Docker Hubb') {
     when {
-        buildingTag()
+        anyOf { branch 'master'; buildingTag() }
     }
     steps {
         withCredentials([
