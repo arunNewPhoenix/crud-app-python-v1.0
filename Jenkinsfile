@@ -154,12 +154,14 @@ stage('Push Release Image to Docker Hub') {
         always {
             junit allowEmptyResults: true,
                   testResults: 'test-results.xml'
-        }
 
-        archiveArtifacts(
+            archiveArtifacts(
             artifacts: 'test-results.xml',
             allowEmptyArchive: true
-        )
+        )      
+        }
+
+        
 
         success {
             echo "CI pipeline completed successfully."
