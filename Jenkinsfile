@@ -117,9 +117,9 @@ stage('Security Scan - Trivy') {
     }
 }
 
-stage('Push Release Image to Docker Hubb') {
+stage('Push Release Image to Docker Hub') {
     when {
-        anyOf { branch 'master'; buildingTag() }
+        branch 'master'
     }
     steps {
         withCredentials([
@@ -131,7 +131,7 @@ stage('Push Release Image to Docker Hubb') {
         ]) {
             sh '''
                 set -e
-                RELEASE_TAG="${TAG_NAME}"
+                RELEASE_TAG="${TAG_NAME:-${IMAGE_TAG}}"
 
                 docker tag "${IMAGE_NAME}:${IMAGE_TAG}" "${DOCKERHUB_REPO}:${RELEASE_TAG}"
                 docker tag "${IMAGE_NAME}:${IMAGE_TAG}" "${DOCKERHUB_REPO}:latest"
@@ -144,7 +144,6 @@ stage('Push Release Image to Docker Hubb') {
         }
     }
 }
-
     }
 
     post {
